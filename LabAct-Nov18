@@ -1,0 +1,120 @@
+Web Concepts with Examples
+1. Session
+Definition: Temporary server-side storage for user info that lasts while the browser is open.
+Example (PHP):
+<?php
+session_start();
+$_SESSION["user"]="ashliegh";
+echo "User: ".$_SESSION["user"];
+?>
+
+2. Cookie
+Definition: Small client-side storage in the browser to remember data across visits.
+Example (PHP):
+<?php
+setcookie("lastUser","ashliegh",time()+3600,"/");
+echo isset($_COOKIE["lastUser"]) ? "Last login: ".$_COOKIE["lastUser"] : "No cookie";
+?>
+
+3. Authentication
+Definition: Process of verifying a user’s identity (login).
+Example (PHP + HTML):
+<form method="POST" action="auth.php">
+User: <input name="user"><br>
+Pass: <input type="password" name="pass"><br>
+<input type="submit" value="Login">
+</form>
+
+<?php
+session_start();
+if($_POST['user']=="ashliegh" && $_POST['pass']=="12345"){
+    $_SESSION['user']="ashliegh";
+    echo "Login success";
+}else{
+    echo "Invalid login";
+}
+?>
+ 
+4. RESTful
+Definition: Web service using HTTP methods (GET, POST, PUT, DELETE) to handle data.
+Example (Node.js/Express):
+const express = require('express');
+const app = express();
+app.use(express.json());
+let users=[{id:1,name:"ashliegh"}];
+app.get('/users',(req,res)=>res.json(users));
+app.post('/users',(req,res)=>{users.push(req.body); res.json(req.body);});
+app.listen(3000);
+
+5. API
+Definition: Interface allowing software to communicate and share data.
+Example (Python/Flask):
+from flask import Flask,jsonify,request
+app=Flask(__name__)
+users=[{"id":1,"name":"ashliegh"}]
+@app.route('/users',methods=['GET'])
+def get_users(): return jsonify(users)
+@app.route('/users',methods=['POST'])
+def add_user(): users.append(request.get_json()); return jsonify(request.get_json())
+app.run(debug=True)
+
+Combined Web App Example (PHP + JavaScript)
+index.php
+<?php
+session_start();
+if(isset($_POST['login'])){
+    if($_POST['user']=="ashliegh" && $_POST['pass']=="12345"){
+        $_SESSION['user']=$_POST['user'];
+        setcookie("lastUser", $_POST['user'], time()+3600, "/");
+        header("Location: home.php");
+    }else{
+        $error="Wrong login";
+    }
+}
+?>
+<form method="POST">
+User: <input name="user"><br>
+Pass: <input type="password" name="pass"><br>
+<input type="submit" name="login" value="Login">
+</form>
+<?php if(isset($error)) echo $error; ?>
+home.php
+<?php
+session_start();
+if(!isset($_SESSION['user'])) header("Location: index.php");
+echo "Hello ".$_SESSION['user'];
+if(isset($_COOKIE['lastUser'])) echo "<br>Last login: ".$_COOKIE['lastUser'];
+?>
+<div id="users"></div>
+<script>
+async function loadUsers(){
+    let response = await fetch('api.php');
+    let data = await response.json();
+    let list = "";
+    data.forEach(u=>list+="ID: "+u.id+" Name: "+u.name+"<br>");
+    document.getElementById("users").innerHTML=list;
+}
+loadUsers();
+</script>
+api.php
+<?php
+header('Content-Type: application/json');
+$users = [
+    ["id"=>1,"name"=>"ashliegh"],
+    ["id"=>2,"name"=>"maria"]
+];
+if($_SERVER['REQUEST_METHOD']=="POST"){
+    $input=json_decode(file_get_contents("php://input"), true);
+    $users[]=$input;
+}
+echo json_encode($users);
+?>
+Summary:
+Session: Tracks logged-in user.
+Cookie: Stores last login.
+Authentication: Verifies identity.
+RESTful: Fetches user data from server.
+API: Allows adding and retrieving users.
+
+
+
